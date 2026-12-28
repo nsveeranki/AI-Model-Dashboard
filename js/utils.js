@@ -53,12 +53,15 @@ function getEstimatorParams() {
 }
 
 function calcMonthlyCost(m, params = getEstimatorParams()) {
+  if (m.inputPrice == null || m.outputPrice == null) {
+    return { monthly: null, perReq: null, useLong: false };
+  }
   const fresh = params.inTok * (1 - params.cachePct / 100);
   const cached = params.inTok * (params.cachePct / 100);
-  const useLong = Boolean(m.longContextThreshold && params.inTok > m.longContextThreshold);
+  const useLong = Boolean(m.longContextThreshold && m.longInputPrice != null && params.inTok > m.longContextThreshold);
   const pIn = useLong ? m.longInputPrice : m.inputPrice;
   const pOut = useLong ? m.longOutputPrice : m.outputPrice;
-  const pCache = useLong ? m.longCachePrice : m.cachePrice;
+  const pCache = useLong ? (m.longCachePrice ?? pIn) : (m.cachePrice ?? pIn);
   const perReq = (fresh / 1e6) * pIn + (cached / 1e6) * pCache + (params.outTok / 1e6) * pOut;
   return { monthly: perReq * params.req, perReq, useLong };
 }
@@ -81,8 +84,8 @@ function getFilteredAndSorted() {
     if (key === "releaseDate") {
       return a.releaseDate.localeCompare(b.releaseDate) * sign;
     }
-    const va = key === "valueRatio" ? (a.aaIndex / a.costPerTask) : a[key];
-    const vb = key === "valueRatio" ? (b.aaIndex / b.costPerTask) : b[key];
+    const va = key === "valueRatio" ? (a.costPerTask ? a.aaIndex / a.costPerTask : null) : a[key];
+    const vb = key === "valueRatio" ? (b.costPerTask ? b.aaIndex / b.costPerTask : null) : b[key];
     if (va == null && vb == null) return 0;
     if (va == null) return 1;
     if (vb == null) return -1;
@@ -91,8 +94,21 @@ function getFilteredAndSorted() {
   return list;
 }
 
+function shouldLimitVisible() {
+  return !state.showAllModels && state.provider === "All" && !state.search.trim();
+}
+
+function getVisibleModels(filtered = getFilteredAndSorted()) {
+  if (shouldLimitVisible() && filtered.length > INITIAL_VISIBLE_MODELS) {
+    return filtered.slice(0, INITIAL_VISIBLE_MODELS);
+  }
+  return filtered;
+}
+
 function computePareto(models) {
-  const sorted = [...models].sort((a, b) => a.costPerTask - b.costPerTask);
+  const sorted = [...models]
+    .filter(m => m.costPerTask != null && m.aaIndex != null)
+    .sort((a, b) => a.costPerTask - b.costPerTask);
   let best = -Infinity;
   const frontier = [];
   for (const m of sorted) {
@@ -105,21 +121,23 @@ function computePareto(models) {
 }
 
 function getFieldRanks(m) {
-  const total = MODELS_DATA.length;
   const rankBy = (valFn, higherIsBetter) => {
+    const valid = MODELS_DATA.filter(x => valFn(x) != null);
     const v = valFn(m);
-    return 1 + MODELS_DATA.filter(other => {
+    if (v == null) return { rank: null, total: valid.length };
+    const rank = 1 + valid.filter(other => {
       const ov = valFn(other);
       return higherIsBetter ? ov > v : ov < v;
     }).length;
+    return { rank, total: valid.length };
   };
   return {
-    total,
+    total: MODELS_DATA.length,
     aa: rankBy(x => x.aaIndex, true),
     cost: rankBy(x => x.costPerTask, false),
     speed: rankBy(x => x.timeMin, false),
     ttft: rankBy(x => x.ttftSec, false),
-    value: rankBy(x => x.aaIndex / x.costPerTask, true)
+    value: rankBy(x => x.costPerTask ? x.aaIndex / x.costPerTask : null, true)
   };
 }
 

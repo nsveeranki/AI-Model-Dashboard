@@ -9,10 +9,15 @@ function renderEstimator(models) {
 
   const results = models
     .map(m => ({ m, ...calcMonthlyCost(m, params) }))
+    .filter(r => r.monthly != null)
     .sort((a, b) => a.monthly - b.monthly);
 
   const maxCost = Math.max(...results.map(r => r.monthly), 1);
   const container = document.getElementById("estimatorBars");
+  if (!results.length) {
+    container.innerHTML = `<p class="text-xs t-muted col-span-full">Token pricing isn't listed for this selection.</p>`;
+    return;
+  }
   container.innerHTML = results.map(({ m, monthly, useLong }) => {
     const pct = Math.max(2, (monthly / maxCost) * 100);
     const color = getBrandColor(m.provider);

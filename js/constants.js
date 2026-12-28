@@ -2,6 +2,7 @@
 
 const THEME_STORAGE_KEY = "ai-dash-theme";
 const MAX_COMPARE_MODELS = 3;
+const INITIAL_VISIBLE_MODELS = 10;
 
 const PROVIDERS = ["Anthropic", "OpenAI", "Google"];
 

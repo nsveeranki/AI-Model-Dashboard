@@ -7,9 +7,11 @@ function renderKPIs(models) {
     return;
   }
   const topIntel = [...models].sort((a, b) => b.aaIndex - a.aaIndex)[0];
-  const cheapest = [...models].sort((a, b) => a.costPerTask - b.costPerTask)[0];
-  const fastest = [...models].sort((a, b) => a.timeMin - b.timeMin)[0];
-  const bestValue = [...models].sort((a, b) => (b.aaIndex / b.costPerTask) - (a.aaIndex / a.costPerTask))[0];
+  const withCost = models.filter(m => m.costPerTask != null);
+  const cheapest = withCost.length ? [...withCost].sort((a, b) => a.costPerTask - b.costPerTask)[0] : null;
+  const withTime = models.filter(m => m.timeMin != null);
+  const fastest = withTime.length ? [...withTime].sort((a, b) => a.timeMin - b.timeMin)[0] : null;
+  const bestValue = withCost.length ? [...withCost].sort((a, b) => (b.aaIndex / b.costPerTask) - (a.aaIndex / a.costPerTask))[0] : null;
 
   const cards = [
     {
@@ -19,26 +21,44 @@ function renderKPIs(models) {
       accent: "text-neutral-950 dark:text-white",
       badge: topIntel.provider
     },
-    {
+    cheapest ? {
       label: "Cheapest per task",
       value: fmtUSD(cheapest.costPerTask),
       sub: `${cheapest.name} · ${fmtUSD(cheapest.inputPrice)}/${fmtUSD(cheapest.outputPrice)}`,
       accent: "text-neutral-900 dark:text-neutral-100",
       badge: cheapest.provider
+    } : {
+      label: "Cheapest per task",
+      value: "—",
+      sub: "Not reported for selection",
+      accent: "text-neutral-900 dark:text-neutral-100",
+      badge: topIntel.provider
     },
-    {
+    fastest ? {
       label: "Fastest finish",
       value: `${fastest.timeMin.toFixed(1)} min`,
-      sub: `${fastest.name} · ${fastest.ttftSec.toFixed(1)}s first token`,
+      sub: `${fastest.name}${fastest.ttftSec != null ? ` · ${fastest.ttftSec.toFixed(1)}s first token` : ""}`,
       accent: "text-neutral-800 dark:text-neutral-200",
       badge: fastest.provider
+    } : {
+      label: "Fastest finish",
+      value: "—",
+      sub: "Not reported for selection",
+      accent: "text-neutral-800 dark:text-neutral-200",
+      badge: topIntel.provider
     },
-    {
+    bestValue ? {
       label: "Best bang for buck",
       value: `${(bestValue.aaIndex / bestValue.costPerTask).toFixed(1)} pts/$`,
       sub: `${bestValue.name} @ ${fmtUSD(bestValue.costPerTask)}/task`,
       accent: "text-neutral-800 dark:text-neutral-200",
       badge: bestValue.provider
+    } : {
+      label: "Best bang for buck",
+      value: "—",
+      sub: "Not reported for selection",
+      accent: "text-neutral-800 dark:text-neutral-200",
+      badge: topIntel.provider
     }
   ];
 

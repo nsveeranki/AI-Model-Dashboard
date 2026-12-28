@@ -4,7 +4,7 @@ function openModelModal(id) {
   const m = MODELS_DATA.find(x => x.id === id);
   if (!m) return;
 
-  const list = getFilteredAndSorted();
+  const list = getVisibleModels(getFilteredAndSorted());
   const idxInList = list.findIndex(x => x.id === id);
   const navList = idxInList !== -1 ? list : MODELS_DATA;
   const navIdx = navList.findIndex(x => x.id === id);
@@ -18,13 +18,24 @@ function openModelModal(id) {
 
   const accentHex = getBrandColor(m.provider);
   const brandGlow = getBrandGlow(m.provider);
-  const rankBarRow = (label, rank, valueText) => {
-    const pct = Math.round(((ranks.total - rank + 1) / ranks.total) * 100);
+  const rankBarRow = (label, rankObj, valueText) => {
+    if (rankObj.rank == null) {
+      return `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="t-secondary font-medium">${label}</span>
+            <span class="font-mono t-muted">—</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:var(--track-bg)"></div>
+        </div>
+      `;
+    }
+    const pct = Math.round(((rankObj.total - rankObj.rank + 1) / rankObj.total) * 100);
     return `
       <div class="space-y-1">
         <div class="flex items-center justify-between text-[11px]">
           <span class="t-secondary font-medium">${label}</span>
-          <span class="font-mono"><strong style="color:${accentHex}">#${rank}</strong><span class="t-muted">/${ranks.total} &middot; ${valueText}</span></span>
+          <span class="font-mono"><strong style="color:${accentHex}">#${rankObj.rank}</strong><span class="t-muted">/${rankObj.total} &middot; ${valueText}</span></span>
         </div>
         <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:var(--track-bg)">
           <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background:${accentHex}"></div>
@@ -111,7 +122,7 @@ function openModelModal(id) {
         <div class="space-y-2.5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             ${renderBrandPill(m.provider, "text-[11px] font-bold px-2.5 py-0.5 rounded-full")}
-            <span class="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full lg-sub">Rank #${overallRank}</span>
+            <span class="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full lg-sub">Rank #${overallRank.rank}</span>
             <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full lg-sub t-secondary">${fmtDate(m.releaseDate)}</span>
             <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full lg-sub t-secondary">${m.effort}</span>
           </div>
@@ -146,8 +157,8 @@ function openModelModal(id) {
           ${buildScoreRingSVG(m.aaIndex, accentHex, 38, 7, 94)}
           <div class="space-y-1">
             <div class="text-[11px] font-medium t-muted">AA score</div>
-            <div class="text-sm font-bold font-mono">${(m.aaIndex / m.costPerTask).toFixed(1)} pts / $</div>
-            <div class="text-[11px] t-secondary">Value #${ranks.value}</div>
+            <div class="text-sm font-bold font-mono">${m.costPerTask != null ? `${(m.aaIndex / m.costPerTask).toFixed(1)} pts / $` : "—"}</div>
+            <div class="text-[11px] t-secondary">${ranks.value.rank != null ? `Value #${ranks.value.rank}` : "No task cost"}</div>
           </div>
         </div>
       </div>
@@ -162,12 +173,12 @@ function openModelModal(id) {
         ${[
       ["Agent Arena", m.agentArena != null ? fmtNum(m.agentArena) : "—", m.agentArenaNote || "Unranked"],
       ["Text Arena", m.textArena != null ? fmtNum(m.textArena) : "—", m.textArena != null ? "Public board" : "Unranked"],
-      ["Cost / task", fmtUSD(m.costPerTask), `#${ranks.cost} of ${ranks.total}`],
-      ["Time / task", `${m.timeMin.toFixed(1)} min`, `#${ranks.speed} of ${ranks.total}`],
-      ["First token", `${m.ttftSec.toFixed(2)} s`, `#${ranks.ttft} of ${ranks.total}`],
+      ["Cost / task", fmtUSD(m.costPerTask), ranks.cost.rank != null ? `#${ranks.cost.rank} of ${ranks.cost.total}` : "Not reported"],
+      ["Time / task", m.timeMin != null ? `${m.timeMin.toFixed(1)} min` : "—", ranks.speed.rank != null ? `#${ranks.speed.rank} of ${ranks.speed.total}` : "Not reported"],
+      ["First token", m.ttftSec != null ? `${m.ttftSec.toFixed(2)} s` : "—", ranks.ttft.rank != null ? `#${ranks.ttft.rank} of ${ranks.ttft.total}` : "Not reported"],
       ["Context", m.contextLabel, `${fmtNum(m.contextTokens)} tok`],
       ["Max output", m.maxOutputLabel, "Max response"],
-      ["Monthly est.", fmtUSD(est.monthly, est.monthly >= 100 ? 0 : 2), est.useLong ? "Long-context rate" : "From calculator"]
+      ["Monthly est.", est.monthly != null ? fmtUSD(est.monthly, est.monthly >= 100 ? 0 : 2) : "—", est.monthly == null ? "No API rate" : (est.useLong ? "Long-context rate" : "From calculator")]
     ].map(([label, val, sub]) => `
           <div class="lg-sub rounded-2xl p-3.5">
             <div class="text-[10px] uppercase tracking-wider t-muted">${label}</div>
@@ -182,10 +193,10 @@ function openModelModal(id) {
         <div class="lg-sub rounded-3xl p-4 sm:p-5 space-y-3.5">
           <h4 class="text-xs font-bold uppercase tracking-wider t-muted">Rank in this list</h4>
           ${rankBarRow("AA score", ranks.aa, `${m.aaIndex}/100`)}
-          ${rankBarRow("Value (pts / $)", ranks.value, `${(m.aaIndex / m.costPerTask).toFixed(1)} pts/$`)}
+          ${rankBarRow("Value (pts / $)", ranks.value, m.costPerTask != null ? `${(m.aaIndex / m.costPerTask).toFixed(1)} pts/$` : "—")}
           ${rankBarRow("Cost per task", ranks.cost, fmtUSD(m.costPerTask))}
-          ${rankBarRow("Task time", ranks.speed, `${m.timeMin.toFixed(1)}m`)}
-          ${rankBarRow("First token", ranks.ttft, `${m.ttftSec.toFixed(1)}s`)}
+          ${rankBarRow("Task time", ranks.speed, m.timeMin != null ? `${m.timeMin.toFixed(1)}m` : "—")}
+          ${rankBarRow("First token", ranks.ttft, m.ttftSec != null ? `${m.ttftSec.toFixed(1)}s` : "—")}
         </div>
 
         <div class="lg-sub rounded-3xl p-4 sm:p-5 space-y-3">
@@ -194,7 +205,7 @@ function openModelModal(id) {
             <div class="flex justify-between py-2.5"><span class="t-secondary">Input</span><span class="font-mono font-bold">${fmtUSD(m.inputPrice)}</span></div>
             <div class="flex justify-between py-2.5"><span class="t-secondary">Cached input</span><span class="font-mono font-bold">${fmtUSD(m.cachePrice, 3)}</span></div>
             <div class="flex justify-between py-2.5"><span class="t-secondary">Output</span><span class="font-mono font-bold">${fmtUSD(m.outputPrice)}</span></div>
-            ${m.longContextThreshold ? `
+            ${m.longContextThreshold && m.longInputPrice != null ? `
               <div class="flex justify-between items-center py-2.5 text-xs text-neutral-900 dark:text-neutral-100 font-semibold">
                 <span>Over ${fmtNum(m.longContextThreshold)} input</span>
                 <span class="font-mono font-bold">${fmtUSD(m.longInputPrice)} / ${fmtUSD(m.longOutputPrice)}</span>
@@ -202,13 +213,14 @@ function openModelModal(id) {
             ` : `
               <div class="flex justify-between items-center py-2.5 text-xs t-muted">
                 <span>Long context</span>
-                <span class="font-mono">Same rate</span>
+                <span class="font-mono">${m.longContextThreshold ? `Tiered above ${fmtNum(m.longContextThreshold)}` : "Same rate"}</span>
               </div>
             `}
           </div>
           <p class="text-[10px] t-muted leading-relaxed pt-1">
-            With your calculator settings (${fmtNum(estParams.req)} req/mo, ${fmtNum(estParams.inTok)} in / ${fmtNum(estParams.outTok)} out, ${estParams.cachePct}% cached):
-            <strong class="font-mono text-current">${fmtUSD(est.perReq, 4)}/req</strong>.
+            ${est.perReq != null
+      ? `With your calculator settings (${fmtNum(estParams.req)} req/mo, ${fmtNum(estParams.inTok)} in / ${fmtNum(estParams.outTok)} out, ${estParams.cachePct}% cached): <strong class="font-mono text-current">${fmtUSD(est.perReq, 4)}/req</strong>.`
+      : `Token pricing isn't listed for this model.`}
           </p>
         </div>
       </div>
@@ -217,20 +229,24 @@ function openModelModal(id) {
       <div class="lg-sub rounded-3xl p-4 sm:p-5 space-y-3.5">
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider t-muted">Compare with older release</h4>
-          <p class="text-[11px] t-muted mt-0.5">${priors.length} earlier ${m.provider} releases available</p>
+          <p class="text-[11px] t-muted mt-0.5">
+            ${priors.length ? `${priors.length} earlier ${m.provider} release${priors.length === 1 ? "" : "s"} available` : `No earlier ${m.provider} releases on file`}
+          </p>
         </div>
 
-        <select id="historyVersionSelect" class="w-full lg-pill lg-select px-3.5 py-2 rounded-full text-xs font-medium focus:outline-none focus:ring-2 focus:ring-neutral-500/60 cursor-pointer">
-          ${priors.map((v, i) => `
-            <option value="${i}" ${i === activeHistIdx ? 'selected' : ''}>
-              ${v.name} (${fmtDate(v.date)})
-            </option>
-          `).join("")}
-        </select>
+        ${priors.length ? `
+          <select id="historyVersionSelect" class="w-full lg-pill lg-select px-3.5 py-2 rounded-full text-xs font-medium focus:outline-none focus:ring-2 focus:ring-neutral-500/60 cursor-pointer">
+            ${priors.map((v, i) => `
+              <option value="${i}" ${i === activeHistIdx ? 'selected' : ''}>
+                ${v.name} (${fmtDate(v.date)})
+              </option>
+            `).join("")}
+          </select>
 
-        <div id="historyDiffPanel">
-          ${buildHistoryDiffHTML(activeHistIdx)}
-        </div>
+          <div id="historyDiffPanel">
+            ${buildHistoryDiffHTML(activeHistIdx)}
+          </div>
+        ` : ""}
       </div>
 
       ${(m.terminalBench41 != null || m.frontierCode20 != null) ? `

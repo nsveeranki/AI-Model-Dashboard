@@ -16,7 +16,7 @@ function exportCSV() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "ai-models-dec-2026.csv";
+  a.download = "ai-models-top-25-dec-2026.csv";
   a.click();
   URL.revokeObjectURL(url);
 }

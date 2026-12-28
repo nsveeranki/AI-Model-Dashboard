@@ -1,8 +1,21 @@
 // Renders the model grid (top 3 large cards + lower compact cards) and pointer glare.
 
-function renderTiles(models) {
+function renderTiles(allFiltered) {
   const container = document.getElementById("tilesContainer");
-  document.getElementById("tileCountBadge").textContent = `${models.length} model${models.length === 1 ? "" : "s"}`;
+  const showMoreTile = shouldLimitVisible() && allFiltered.length > INITIAL_VISIBLE_MODELS;
+  const models = showMoreTile ? allFiltered.slice(0, INITIAL_VISIBLE_MODELS) : allFiltered;
+  const remainingCount = allFiltered.length - models.length;
+
+  const badge = document.getElementById("tileCountBadge");
+  badge.textContent = showMoreTile
+    ? `${models.length} of ${allFiltered.length} models`
+    : `${allFiltered.length} model${allFiltered.length === 1 ? "" : "s"}`;
+
+  const collapseBtn = document.getElementById("toggleExpandBtn");
+  const canCollapse = state.showAllModels && state.provider === "All" && !state.search.trim() && allFiltered.length > INITIAL_VISIBLE_MODELS;
+  if (collapseBtn) {
+    collapseBtn.classList.toggle("hidden", !canCollapse);
+  }
 
   if (!models.length) {
     container.innerHTML = `<div class="lg-surface rounded-[28px] p-12 text-center text-sm t-muted">No models match your search. Clear the box or pick another lab.</div>`;
@@ -17,7 +30,7 @@ function renderTiles(models) {
     const brandGlow = getBrandGlow(m.provider);
     const medal = RANK_MEDALS[idx] || { label: `#${idx + 1}`, cls: "lg-sub" };
     const selected = state.selectedIds.has(m.id);
-    const valuePts = (m.aaIndex / m.costPerTask).toFixed(1);
+    const valueText = m.costPerTask != null ? `${(m.aaIndex / m.costPerTask).toFixed(1)} pts/$` : null;
 
     return `
       <article
@@ -70,7 +83,7 @@ function renderTiles(models) {
           </div>
           <div class="lg-sub rounded-2xl px-2.5 py-2 text-center">
             <div class="text-[10px] t-muted">Time</div>
-            <div class="font-mono font-bold text-xs sm:text-sm mt-0.5">${m.timeMin.toFixed(1)}m</div>
+            <div class="font-mono font-bold text-xs sm:text-sm mt-0.5">${m.timeMin != null ? `${m.timeMin.toFixed(1)}m` : '—'}</div>
           </div>
         </div>
 
@@ -80,7 +93,7 @@ function renderTiles(models) {
             ${fmtUSD(m.inputPrice)}/${fmtUSD(m.outputPrice)} <span class="t-muted">/1M &middot; ${m.contextLabel}</span>
           </span>
           <span class="font-semibold flex items-center gap-1" style="color:${accentHex}">
-            ${valuePts} pts/$ &middot; Specs
+            ${valueText ? `${valueText} &middot; ` : ''}Specs
             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
             </svg>
@@ -94,7 +107,7 @@ function renderTiles(models) {
     const accentHex = getBrandColor(m.provider);
     const brandGlow = getBrandGlow(m.provider);
     const selected = state.selectedIds.has(m.id);
-    const pct = Math.max(12, Math.min(100, Math.round(((m.aaIndex - 40) / 30) * 100)));
+    const pct = Math.max(10, Math.min(100, Math.round(((m.aaIndex - 20) / 50) * 100)));
 
     return `
       <article
@@ -148,11 +161,11 @@ function renderTiles(models) {
           </div>
           <div class="lg-sub rounded-xl px-2.5 py-1.5 flex justify-between items-center">
             <span class="t-muted">Time</span>
-            <span class="font-mono font-semibold">${m.timeMin.toFixed(1)}m</span>
+            <span class="font-mono font-semibold">${m.timeMin != null ? `${m.timeMin.toFixed(1)}m` : '—'}</span>
           </div>
           <div class="lg-sub rounded-xl px-2.5 py-1.5 flex justify-between items-center">
             <span class="t-muted">TTFT</span>
-            <span class="font-mono font-semibold">${m.ttftSec.toFixed(0)}s</span>
+            <span class="font-mono font-semibold">${m.ttftSec != null ? `${m.ttftSec.toFixed(0)}s` : '—'}</span>
           </div>
           <div class="lg-sub rounded-xl px-2.5 py-1.5 flex justify-between items-center">
             <span class="t-muted">Agent</span>
@@ -182,19 +195,61 @@ function renderTiles(models) {
       heroModels.length === 2 ? "grid grid-cols-1 md:grid-cols-2 gap-5" :
         "grid grid-cols-1 md:grid-cols-3 gap-5";
 
+  const renderMoreTile = () => `
+    <article
+      id="expandMoreTile"
+      class="lower-tile-item lg-surface lg-tile rounded-[26px] p-5 flex flex-col items-center justify-center gap-3 min-h-[224px] text-center border border-dashed border-[var(--divider)]"
+      tabindex="0"
+      role="button"
+      aria-label="Show ${remainingCount} more models"
+    >
+      <div class="h-12 w-12 rounded-full lg-sub flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="text-base font-bold tracking-tight">More</h3>
+        <p class="text-xs t-muted mt-1">Show ${remainingCount} more (${allFiltered.length} total)</p>
+      </div>
+    </article>
+  `;
+
+  const renderShowLessTile = () => `
+    <article
+      id="collapseLessTile"
+      class="lower-tile-item lg-surface lg-tile rounded-[26px] p-5 flex flex-col items-center justify-center gap-3 min-h-[224px] text-center border border-dashed border-[var(--divider)]"
+      tabindex="0"
+      role="button"
+      aria-label="Show less and return to top 10 models"
+    >
+      <div class="h-12 w-12 rounded-full lg-sub flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="text-base font-bold tracking-tight">Show less</h3>
+        <p class="text-xs t-muted mt-1">Back to top ${INITIAL_VISIBLE_MODELS}</p>
+      </div>
+    </article>
+  `;
+
   container.innerHTML = `
     <div class="${heroGridClass}">
       ${heroModels.map((m, idx) => renderHeroTile(m, idx)).join("")}
     </div>
-    ${restModels.length ? `
+    ${(restModels.length || showMoreTile || canCollapse) ? `
       <div class="lower-tiles-grid pt-1">
         ${restModels.map((m, idx) => renderCompactTile(m, idx + 3)).join("")}
+        ${showMoreTile ? renderMoreTile() : ""}
+        ${canCollapse ? renderShowLessTile() : ""}
       </div>
     ` : ""}
   `;
 
-  // Bind tile click & keyboard open
-  container.querySelectorAll(".lg-tile").forEach(tile => {
+  // Bind model tile click & keyboard open
+  container.querySelectorAll(".lg-tile[data-model-id]").forEach(tile => {
     tile.addEventListener("click", () => openModelModal(tile.dataset.modelId));
     tile.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -203,6 +258,34 @@ function renderTiles(models) {
       }
     });
   });
+
+  // Bind "More" expansion tile
+  const moreTile = document.getElementById("expandMoreTile");
+  if (moreTile) {
+    const expandAll = () => {
+      state.showAllModels = true;
+      renderAll();
+    };
+    moreTile.addEventListener("click", expandAll);
+    moreTile.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        expandAll();
+      }
+    });
+  }
+
+  // Bind "Show less" collapse tile
+  const lessTile = document.getElementById("collapseLessTile");
+  if (lessTile) {
+    lessTile.addEventListener("click", collapseToTop10);
+    lessTile.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        collapseToTop10();
+      }
+    });
+  }
 
   // Bind quick compare pills
   container.querySelectorAll(".tile-compare-btn").forEach(btn => {

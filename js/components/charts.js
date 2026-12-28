@@ -7,9 +7,10 @@ function renderCharts(models) {
 
   if (scatterChartInstance) scatterChartInstance.destroy();
   const frontier = computePareto(models);
-  const datasets = PROVIDERS.map(prov => ({
+  const activeProviders = [...new Set(models.filter(m => m.costPerTask != null).map(m => m.provider))];
+  const datasets = activeProviders.map(prov => ({
     label: prov,
-    data: models.filter(m => m.provider === prov).map(m => ({ x: m.costPerTask, y: m.aaIndex, model: m })),
+    data: models.filter(m => m.provider === prov && m.costPerTask != null).map(m => ({ x: m.costPerTask, y: m.aaIndex, model: m })),
     backgroundColor: getBrandColor(prov) + "ee",
     borderColor: dark ? "rgba(255, 255, 255, 0.72)" : "#ffffff",
     borderWidth: 2,
@@ -68,7 +69,7 @@ function renderCharts(models) {
                 `Lab: ${m.provider}`,
                 `AA score: ${m.aaIndex}`,
                 `Cost / task: ${fmtUSD(m.costPerTask)}`,
-                `Time / task: ${m.timeMin.toFixed(1)} min`,
+                `Time / task: ${m.timeMin != null ? `${m.timeMin.toFixed(1)} min` : "—"}`,
                 `Price: ${fmtUSD(m.inputPrice)}/${fmtUSD(m.outputPrice)} per 1M`
               ];
             }
@@ -79,13 +80,13 @@ function renderCharts(models) {
         x: {
           type: state.scatterScale,
           title: { display: true, text: `Cost per task (USD, ${state.scatterScale === "logarithmic" ? "log" : "linear"})`, color: tickColor, font: { size: 11 } },
-          min: state.scatterScale === "logarithmic" ? 0.8 : 0,
+          min: state.scatterScale === "logarithmic" ? 0.1 : 0,
           grid: { color: gridColor },
           ticks: { color: tickColor, callback: (val) => "$" + val }
         },
         y: {
           title: { display: true, text: "AA score", color: tickColor, font: { size: 11 } },
-          suggestedMin: 44,
+          suggestedMin: models.length ? Math.min(...models.map(m => m.aaIndex), 44) - 4 : 0,
           suggestedMax: 68,
           grid: { color: gridColor },
           ticks: { color: tickColor }
@@ -112,7 +113,7 @@ function renderCharts(models) {
         borderColor: barModels.map(m => dark ? "rgba(255, 255, 255, 0.36)" : "rgba(0, 0, 0, 0.22)"),
         borderWidth: 1,
         borderRadius: 8,
-        barThickness: 18
+        barThickness: barModels.length > 14 ? 12 : 18
       }]
     },
     options: {

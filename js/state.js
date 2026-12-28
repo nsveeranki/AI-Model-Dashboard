@@ -8,7 +8,8 @@ const state = {
   barMetric: "aaIndex",
   selectedIds: new Set(),
   activeModalId: null,
-  historyIndexByModel: {}
+  historyIndexByModel: {},
+  showAllModels: false
 };
 
 let scatterChartInstance = null;
