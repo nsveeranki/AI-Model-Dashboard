@@ -1,0 +1,216 @@
+/* ==========================================================================
+   Top 15 AI Parent Companies — Brand Primitives & Adaptive Accent Tokens
+   Source: AI parent company brand sheet (separate from app base theme).
+   Loaded after css/styles.css so brand accents apply only where a company
+   is referenced, keeping the surrounding UI monochrome.
+   ========================================================================== */
+
+:root {
+  /* --- 1. Google (Alphabet) --- */
+  --brand-google-blue: #4285f4;
+  --brand-google-red: #ea4335;
+  --brand-google-yellow: #fbbc04;
+  --brand-google-green: #34a853;
+  --brand-google-grey: #3c4043;
+  --brand-google-grey-500: #9aa0a6;
+  --brand-google-black: #000000;
+  --brand-google-white: #ffffff;
+
+  /* --- 2. Anthropic --- */
+  --brand-anthropic-terracotta: #d97757;
+  --brand-anthropic-peach: #de7356;
+  --brand-anthropic-charcoal: #141413;
+  --brand-anthropic-black: #000000;
+  --brand-anthropic-cream: #faf9f5;
+  --brand-anthropic-slate-blue: #6a9bcc;
+  --brand-anthropic-sage: #788c5d;
+
+  /* --- 3. OpenAI --- */
+  --brand-openai-black: #000000;
+  --brand-openai-ink: #0f0f0f;
+  --brand-openai-white: #ffffff;
+  --brand-openai-surface: #fafafa;
+  --brand-openai-grey: #666666;
+  --brand-openai-legacy-green: #10a37f;
+
+  /* --- 4. Meta (Meta Platforms) --- */
+  --brand-meta-blue: #0081fb;
+  --brand-meta-blue-alt: #0082fb;
+  --brand-meta-deep-blue: #0064e0;
+
+  /* --- 5. Moonshot AI (Kimi) --- */
+  --brand-moonshot-black: #000000;
+  --brand-moonshot-white: #ffffff;
+  --brand-moonshot-kimi-blue: #1783ff;
+
+  /* --- 6. MiniMax --- */
+  --brand-minimax-magenta: #e2167e;
+  --brand-minimax-black: #000000;
+  --brand-minimax-white: #ffffff;
+
+  /* --- 7. Ant Group (InclusionAI) --- */
+  --brand-ant-blue: #147dff;
+  --brand-ant-design-blue: #1677ff;
+  --brand-ant-white: #ffffff;
+
+  /* --- 8. DeepSeek (High-Flyer) --- */
+  --brand-deepseek-blue: #4d6bfe;
+  --brand-deepseek-blue-alt: #5786fe;
+
+  /* --- 9. Alibaba Group (Alibaba Cloud / Qwen) --- */
+  --brand-alibaba-orange: #ff6701;
+  --brand-alibaba-orange-alt: #ff6a00;
+  --brand-qwen-violet: #6a34f1;
+  --brand-qwen-cobalt: #072efe;
+  --brand-qwen-navy: #0c0c1b;
+
+  /* --- 10. Subquadratic --- */
+  --brand-subquadratic-ink: #0f0e0d;
+  --brand-subquadratic-cream: #f2efe9; /* approximation: exact cream hex unpublished */
+
+  /* --- 11. Z.ai (formerly Zhipu AI) --- */
+  --brand-zai-charcoal: #2d2d2d;
+  --brand-zai-zhipu-blue: #3859ff;
+
+  /* --- 12. Mistral AI --- */
+  --brand-mistral-yellow: #ffd800;
+  --brand-mistral-amber: #ffaf00;
+  --brand-mistral-orange: #ff8205;
+  --brand-mistral-red-orange: #fa500f;
+  --brand-mistral-red: #e10500;
+  --brand-mistral-gradient: linear-gradient(
+    90deg,
+    #ffd800 0%,
+    #ffaf00 25%,
+    #ff8205 50%,
+    #fa500f 75%,
+    #e10500 100%
+  );
+
+  /* --- 13. StepFun --- */
+  --brand-stepfun-cyan: #00f5e6;
+  --brand-stepfun-sky: #3aa0f8;
+  --brand-stepfun-lime: #b2ff8b;
+  --brand-stepfun-black: #000000;
+  --brand-stepfun-white: #ffffff;
+  --brand-stepfun-gradient: linear-gradient(
+    135deg,
+    #00f5e6 0%,
+    #3aa0f8 65%,
+    #b2ff8b 100%
+  );
+
+  /* --- 14. Amazon (AWS) --- */
+  --brand-amazon-orange: #ff9900;
+  --brand-amazon-navy: #252f3e;
+  --brand-aws-navy: #232f3e;
+  --brand-aws-blue: #146eb4;
+  --brand-amazon-white: #ffffff;
+
+  /* --- 15. SpaceX / SpaceXAI (formerly xAI) --- */
+  --brand-spacex-black: #000000;
+  --brand-spacex-white: #ffffff;
+  --brand-spacex-blue: #005288;
+  --brand-spacex-silver: #a7a9ac;
+
+  /* ========================================================================
+     Adaptive UI Accents — Light Mode Defaults
+     ======================================================================== */
+  --brand-google-accent: var(--brand-google-blue);
+  --brand-anthropic-accent: var(--brand-anthropic-terracotta);
+  --brand-openai-accent: var(--brand-openai-ink);              /* monochrome */
+  --brand-openai-accent-alt: var(--brand-openai-legacy-green); /* optional chromatic */
+  --brand-meta-accent: var(--brand-meta-blue);
+  --brand-moonshot-accent: var(--brand-moonshot-black);        /* monochrome */
+  --brand-moonshot-accent-alt: var(--brand-moonshot-kimi-blue);
+  --brand-minimax-accent: var(--brand-minimax-magenta);
+  --brand-ant-accent: var(--brand-ant-blue);
+  --brand-deepseek-accent: var(--brand-deepseek-blue);
+  --brand-alibaba-accent: var(--brand-alibaba-orange-alt);
+  --brand-qwen-accent: var(--brand-qwen-violet);
+  --brand-subquadratic-accent: var(--brand-subquadratic-ink);  /* monochrome */
+  --brand-zai-accent: var(--brand-zai-charcoal);               /* monochrome */
+  --brand-zai-accent-alt: var(--brand-zai-zhipu-blue);         /* optional chromatic */
+  --brand-mistral-accent: var(--brand-mistral-red-orange);
+  --brand-stepfun-accent: #008b8a;                             /* darkened cyan for light-bg legibility */
+  --brand-amazon-accent: var(--brand-amazon-orange);
+  --brand-spacex-accent: var(--brand-spacex-black);            /* monochrome */
+  --brand-spacex-accent-alt: var(--brand-spacex-blue);         /* optional chromatic */
+}
+
+/* ==========================================================================
+   Dark Mode Overrides (matches html.dark in css/styles.css)
+   ========================================================================== */
+.dark {
+  /* Monochrome brands -> crisp off-white / silver-grey accents */
+  --brand-openai-accent: #f4f4f5;
+  --brand-openai-accent-alt: #10a37f;       /* legacy green (~5.9:1 on #111318) */
+  --brand-moonshot-accent: #f5f5f7;
+  --brand-moonshot-accent-alt: #4da1ff;     /* lifted Kimi blue (~7.1:1 on #111318) */
+  --brand-subquadratic-accent: #f2efe9;     /* warm editorial cream */
+  --brand-zai-accent: #e4e4e7;
+  --brand-zai-accent-alt: #6b85ff;          /* lifted Zhipu blue (~5.8:1 on #111318) */
+  --brand-spacex-accent: #a7a9ac;           /* SpaceX metallic silver (~8.0:1 on #111318) */
+  --brand-spacex-accent-alt: #4d9bd4;       /* lifted SpaceX blue (~6.3:1 on #111318) */
+
+  /* Chromatic brands lifted for better dark-surface text & icon legibility */
+  --brand-minimax-accent: #f45aa5;          /* lifted magenta (~6.2:1 on #111318) */
+  --brand-deepseek-accent: #7a91ff;         /* lifted indigo (~6.6:1 on #111318) */
+  --brand-qwen-accent: #9a72fa;             /* lifted violet (~5.6:1 on #111318) */
+  --brand-stepfun-accent: #00f5e6;          /* native neon cyan shines on dark */
+}
+
+/* ==========================================================================
+   Company Mapping & Reusable Brand Helpers
+   Apply data-brand="<slug>" on any pill, dot, label, or row mentioning a lab.
+   ========================================================================== */
+[data-brand="google"]       { --brand-current: var(--brand-google-accent); }
+[data-brand="anthropic"]    { --brand-current: var(--brand-anthropic-accent); }
+[data-brand="openai"]       { --brand-current: var(--brand-openai-accent); }
+[data-brand="meta"]         { --brand-current: var(--brand-meta-accent); }
+[data-brand="moonshot"]     { --brand-current: var(--brand-moonshot-accent); }
+[data-brand="minimax"]      { --brand-current: var(--brand-minimax-accent); }
+[data-brand="ant"]          { --brand-current: var(--brand-ant-accent); }
+[data-brand="deepseek"]     { --brand-current: var(--brand-deepseek-accent); }
+[data-brand="alibaba"]      { --brand-current: var(--brand-alibaba-accent); }
+[data-brand="qwen"]         { --brand-current: var(--brand-qwen-accent); }
+[data-brand="subquadratic"] { --brand-current: var(--brand-subquadratic-accent); }
+[data-brand="zai"]          { --brand-current: var(--brand-zai-accent); }
+[data-brand="mistral"]      { --brand-current: var(--brand-mistral-accent); }
+[data-brand="stepfun"]      { --brand-current: var(--brand-stepfun-accent); }
+[data-brand="amazon"]       { --brand-current: var(--brand-amazon-accent); }
+[data-brand="spacex"]       { --brand-current: var(--brand-spacex-accent); }
+
+.brand-pill {
+  color: var(--brand-current);
+  border: 1px solid var(--brand-current);
+  border-color: color-mix(in srgb, var(--brand-current) 42%, transparent);
+  background-color: color-mix(in srgb, var(--brand-current) 12%, transparent);
+}
+
+.brand-dot {
+  background-color: var(--brand-current);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--brand-current) 55%, transparent);
+}
+
+.brand-text {
+  color: var(--brand-current);
+}
+
+.brand-bar {
+  background-color: var(--brand-current);
+}
+
+.brand-border {
+  border-color: var(--brand-current);
+}
+
+/* Optional subtle glow pool for tiles / modals (kept delicate on monochrome UI) */
+.brand-glow {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--brand-current) 52%, transparent),
+    color-mix(in srgb, var(--brand-current) 18%, transparent) 60%,
+    transparent 80%
+  );
+}
