@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T23:08:04+05:30",
+  "updatedAt": "2026-12-29T10:33:07+05:30",
   "timezone": "IST",
   "source": "live-agent",
   "modelCount": 25,
@@ -20,40 +20,20 @@
       "source": "official_pages",
       "ok": true,
       "checked": 32,
-      "reachable": 22,
-      "unreachable": 10,
+      "reachable": 27,
+      "unreachable": 5,
       "failures": [
         {
           "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen-for-agentic-workflows/",
           "error": "HTTP 404"
         },
         {
-          "url": "https://docs.x.ai/",
-          "error": "HTTP 308"
-        },
-        {
-          "url": "https://help.aliyun.com/zh/model-studio/getting-started/models",
-          "error": "<urlopen error [Errno 54] Connection reset by peer>"
-        },
-        {
           "url": "https://intl.minimax.io/",
-          "error": "<urlopen error [Errno 8] nodename nor servname provided, or not known>"
+          "error": "<urlopen error [Errno -2] Name or service not known>"
         },
         {
           "url": "https://intl.minimax.io/document/guides",
-          "error": "<urlopen error [Errno 8] nodename nor servname provided, or not known>"
-        },
-        {
-          "url": "https://open.bigmodel.cn/dev/api",
-          "error": "HTTP 308"
-        },
-        {
-          "url": "https://open.bigmodel.cn/dev/api#glm-5-4",
-          "error": "HTTP 308"
-        },
-        {
-          "url": "https://platform.moonshot.cn/docs",
-          "error": "HTTP 308"
+          "error": "<urlopen error [Errno -2] Name or service not known>"
         },
         {
           "url": "https://stepfun2.mintlify.site/docs/models/step-5",
@@ -538,7 +518,7 @@
       "longCachePrice": null,
       "contextTokens": 1048576,
       "contextLabel": "1M",
-      "maxOutputLabel": "64K",
+      "maxOutputLabel": "944K",
       "agentArena": null,
       "agentArenaNote": null,
       "textArena": null,
