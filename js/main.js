@@ -176,3 +176,8 @@ function bindEvents() {
 initTheme();
 bindEvents();
 renderAll();
+loadDashboardData().then((result) => {
+  if (result.source === "json") {
+    renderAll();
+  }
+});

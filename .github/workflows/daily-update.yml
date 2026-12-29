@@ -1,0 +1,49 @@
+name: Daily Model Data Update
+
+on:
+  schedule:
+    # 12:00 AM IST (UTC+05:30) = 18:30 UTC daily
+    - cron: "30 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "daily-data-update"
+  cancel-in-progress: false
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run daily data agent
+        env:
+          AA_API_KEY: ${{ secrets.AA_API_KEY }}
+        run: python scripts/agent.py
+
+      - name: Commit updated data and monthly snapshot
+        run: |
+          if git diff --quiet -- data/latest.json data/snapshots; then
+            echo "No data changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/latest.json data/snapshots
+          git commit -m "chore(data): daily update $(TZ=Asia/Kolkata date +'%Y-%m-%d %H:%M IST')"
+          git push
+
+  deploy:
+    needs: update-data
+    uses: ./.github/workflows/deploy-pages.yml

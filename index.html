@@ -41,7 +41,7 @@
         </div>
         <div class="truncate">
           <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">AI Model Tracker</h1>
-          <p class="text-[11px] t-muted truncate hidden sm:block">
+          <p id="headerSubtitle" class="text-[11px] t-muted truncate hidden sm:block">
             Dec 2026 &middot; Scores, speed &amp; API pricing
           </p>
         </div>
@@ -233,9 +233,10 @@
         Google docs (Gemini 4 Carbon uses its $4/$20 rate after Dec 1, 2026).
       </p>
       <p>
-        <strong>Data source:</strong> All 25 entries live in <code>data/models.js</code> and earlier releases live in
-        <code>data/version-history.js</code> if you want to swap them for a <code>fetch('/api/models')</code> call.
-        Older release prices marked <code>&mdash;</code> weren't listed in current price sheets.
+        <strong>Data source:</strong> The site loads <code>data/latest.json</code> (with <code>data/models.js</code> and
+        <code>data/version-history.js</code> as offline fallback). Daily runs also append timestamped copies to
+        <code>data/snapshots/&lt;mon&gt;-&lt;year&gt;-DATA-SNAPSHOT.json</code>. Older release prices marked
+        <code>&mdash;</code> weren't listed in current price sheets.
       </p>
     </footer>
   </main>
@@ -300,6 +301,7 @@
 
   <!-- Export & Entry -->
   <script src="js/export.js"></script>
+  <script src="js/data-loader.js"></script>
   <script src="js/main.js"></script>
 </body>
 
