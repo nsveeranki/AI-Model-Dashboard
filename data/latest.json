@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T05:25:57+05:30",
+  "updatedAt": "2027-01-01T05:21:13+05:30",
   "timezone": "IST",
   "source": "live-agent",
   "modelCount": 25,
@@ -7,7 +7,7 @@
     "openrouter": {
       "source": "openrouter",
       "ok": true,
-      "count": 491,
+      "count": 489,
       "url": "https://openrouter.ai/api/v1/models"
     },
     "artificial_analysis": {
@@ -479,9 +479,9 @@
       "costPerTask": null,
       "timeMin": null,
       "ttftSec": null,
-      "inputPrice": 0.05,
-      "outputPrice": 0.24,
-      "cachePrice": 0.018,
+      "inputPrice": 0.13,
+      "outputPrice": 0.59,
+      "cachePrice": 0.002,
       "longContextThreshold": null,
       "longInputPrice": null,
       "longOutputPrice": null,
